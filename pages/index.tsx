@@ -7,10 +7,11 @@ type Patient = { name: string; age: number; condition: string };
 
 export default function Home() {
   const [results, setResults] = useState<Patient[]>([]);
+  const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
   const handleSubmit = async (query: string) => {
     try {
-      const res = await fetch("http://127.0.0.1:8000/api/query/", {
+      const res = await fetch(`${API_URL}/api/query/`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ query }),

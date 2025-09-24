@@ -5,12 +5,13 @@ export default function QueryForm({ onSubmit }: { onSubmit: (q: string) => void 
   const [filtered, setFiltered] = useState<string[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
 
-  // Fetch suggestions from backend
+  const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
   useEffect(() => {
     const fetchSuggestions = async () => {
       if (!query) return setFiltered([]);
       try {
-        const res = await fetch(`http://127.0.0.1:8000/api/suggestions/?q=${encodeURIComponent(query)}`);
+        const res = await fetch(`${API_URL}/api/suggestions/?q=${encodeURIComponent(query)}`);
         const data = await res.json();
         setFiltered(data);
         setShowSuggestions(data.length > 0);
