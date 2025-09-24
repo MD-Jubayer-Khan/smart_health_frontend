@@ -7,7 +7,6 @@ type Patient = { name: string; age: number; condition: string };
 
 export default function Home() {
   const [results, setResults] = useState<Patient[]>([]);
-  const [fhirRequest, setFhirRequest] = useState<string | null>(null);
 
   const handleSubmit = async (query: string) => {
     try {
@@ -18,7 +17,6 @@ export default function Home() {
       });
       const data = await res.json();
       setResults(data.results || []);
-      setFhirRequest(data.simulated_fhir_request);
     } catch (e) {
       console.error(e);
       alert("Backend not running?");
