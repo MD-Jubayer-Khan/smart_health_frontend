@@ -1,5 +1,5 @@
 {
-  "name": "fhir_frontend",
+  "name": "smart_health-frontend",
   "version": "0.1.0",
   "private": true,
   "scripts": {

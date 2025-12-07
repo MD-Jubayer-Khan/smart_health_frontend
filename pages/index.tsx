@@ -1,39 +1,73 @@
 import { useState } from "react";
 import QueryForm from "../components/QueryForm";
-import ResultsTable from "../components/ResultsTable";
-import ResultsChart from "../components/ResultsChart";
+import HealthInfoCard from "../components/HealthInfoCard";
 
-type Patient = { name: string; age: number; condition: string };
+const API_URL = "http://127.0.0.1:8000"; // change to backend deployment URL when needed
 
 export default function Home() {
-  const [results, setResults] = useState<Patient[]>([]);
-  const API_URL = process.env.NEXT_PUBLIC_API_URL;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [healthInfo, setHealthInfo] = useState<any>(null);
+  const [loading, setLoading] = useState(false);
+  const [showCountdown, setShowCountdown] = useState(false);
+  const [count, setCount] = useState(50);
 
   const handleSubmit = async (query: string) => {
+    setLoading(true);
+    setShowCountdown(false);
+    setCount(50);
+
+    let countdownTimer: NodeJS.Timeout | null = null;
+
+    // If backend takes more than 4 sec → countdown begins
+    const slowDetector = setTimeout(() => {
+      setShowCountdown(true);
+      countdownTimer = setInterval(() => {
+        setCount(prev => (prev > 0 ? prev - 1 : 0));
+      }, 1000);
+    }, 4000);
+
     try {
-      const res = await fetch(`${API_URL}/api/query/`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query }),
-      });
+      const res = await fetch(`${API_URL}/api/health-info/?q=${encodeURIComponent(query)}`);
+
+      clearTimeout(slowDetector);
+      if (countdownTimer) clearInterval(countdownTimer);
+
       const data = await res.json();
-      setResults(data.results || []);
-    } catch (e) {
-      console.error(e);
-      alert("Backend not running?");
+      setHealthInfo(data);
+    } catch (error) {
+      console.error("Request failed:", error);
+      setHealthInfo(null);
+      alert("Server is not active yet — still waking up.");
     }
+
+    setLoading(false);
+    setShowCountdown(false);
   };
 
+
   return (
-    <main className="min-h-screen bg-gray-300 p-8">
-      <div className="max-w-4xl mx-auto bg-white shadow rounded p-6">
-        <h1 className="text-xl font-bold mb-4 text-black">FHIR Front End</h1>
+    <>
+     <h1 className="bg-[#ffffff] p-6 text-black font-bold ">Smart Health Portal</h1>
+      <div className="min-h-screen bg-gray-50 p-4">
+      <div className="max-w-2xl mx-auto space-y-6">
+
+        {/* Input Form */}
         <QueryForm onSubmit={handleSubmit} />
-        <div className="grid md:grid-cols-2 gap-6 mt-6">
-          <ResultsTable data={results} />
-          <ResultsChart data={results} />
-        </div>
+
+        {/* 🟡 Show this ONLY if backend responds slowly */}
+        {loading && showCountdown && (
+          <div className="text-center text-gray-700 bg-white p-4 rounded-lg shadow animate-pulse">
+            <p className="font-semibold text-red-600 text-lg">
+              Server inactive — waking up...
+            </p>
+            <p className="mt-1">Please wait <span className="font-bold text-black">{count}</span> seconds.</p>
+          </div>
+        )}
+
+        {/* Final Result */}
+        {healthInfo && <HealthInfoCard data={healthInfo} />}
       </div>
-    </main>
+    </div>
+    </>
   );
 }
